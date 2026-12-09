@@ -118,14 +118,7 @@ struct AppCommands: Commands {
         FileActionCommands(model: model)
         WorkspaceCommands(model: model)
 
-        // HELP — point at the project instead of the empty default Help menu.
-        CommandGroup(replacing: .help) {
-            Button("EverythingMac Help") { Self.open("https://github.com/alesloa/everything-mac") }
-            Button("Report an Issue…") { Self.open("https://github.com/alesloa/everything-mac/issues/new") }
-        }
-    }
-
-    private static func open(_ s: String) {
-        if let url = URL(string: s) { NSWorkspace.shared.open(url) }
+        // Safe build: no Help menu links, so the app never opens a web address.
+        CommandGroup(replacing: .help) {}
     }
 }

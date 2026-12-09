@@ -12,7 +12,7 @@ swiftc -O -swift-version 6 -strict-concurrency=complete -warnings-as-errors -par
     App/Sources/ResultsColumnLayout.swift App/Sources/ResultsTableColumns.swift App/Sources/ResultsTableHighlights.swift \
     App/Sources/SelectionIdentity.swift App/Sources/ResultActions.swift App/Sources/FileIcons.swift \
     App/Sources/FileOperations.swift App/Sources/FileActionState.swift \
-    App/Sources/BatchRename.swift App/Sources/FinderInfoRequest.swift \
+    App/Sources/BatchRename.swift \
     Tests/AppIntegrationTests/QuickLook.swift .build/release/IndexCore.build/*.o \
     -framework AppKit -framework SwiftUI -framework QuickLookUI \
     -framework QuickLookThumbnailing -framework ImageIO -o "$quick_look_dir/EverythingPreviewTests"

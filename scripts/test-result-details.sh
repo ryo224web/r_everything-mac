@@ -11,7 +11,7 @@ swiftc -O -swift-version 6 -strict-concurrency=complete -warnings-as-errors -par
     App/Sources/FolderDetailsModel.swift App/Sources/FolderSidebarView.swift \
     App/Sources/SelectionIdentity.swift App/Sources/ResultActions.swift App/Sources/FileIcons.swift \
     App/Sources/FileOperations.swift App/Sources/FileActionState.swift \
-    App/Sources/BatchRename.swift App/Sources/FinderInfoRequest.swift \
+    App/Sources/BatchRename.swift \
     Tests/AppIntegrationTests/ResultDetails.swift .build/release/IndexCore.build/*.o \
     -framework AppKit -framework SwiftUI -o "$result_details_dir/ResultDetails"
 "$result_details_dir/ResultDetails"

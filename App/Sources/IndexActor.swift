@@ -54,7 +54,6 @@ actor IndexActor {
     // refreshes. Offline shares retain their last-known searchable snapshots.
     private var scanningShares: [String: Int] = [:]
     private var shareCounts: [String: Int] = [:]
-    private var mountingShares: Set<String> = []
     private var shareScanIDs: [String: UUID] = [:]
     private var shareScanCancellations: [String: IndexScanCancellation] = [:]
     // Keep physical workers counted until they actually return: cancelling a
@@ -536,20 +535,9 @@ actor IndexActor {
     // Settings may request a connection for an edited share before applying its
     // indexing rules. Mount only that share; checkNetworkShares still indexes only
     // the configured rules after the connection succeeds.
-    func reconnectShare(_ share: NetworkShare) {
-        guard let url = share.url, !mountingShares.contains(share.source),
-              !networkMounts().contains(where: { $0.source == share.source }) else { return }
-        mountingShares.insert(share.source)
-        Task {
-            let ok = await Task.detached(priority: .utility) { NetworkMounter.mount(url) }.value
-            self.finishMount(share.source, mounted: ok)
-        }
-    }
-
-    private func finishMount(_ source: String, mounted: Bool) {
-        mountingShares.remove(source)
-        if mounted { checkNetworkShares() }
-    }
+    // Safe build: never mount a share silently with keychain credentials. Shares
+    // the user mounts in Finder are still indexed by checkNetworkShares.
+    func reconnectShare(_ share: NetworkShare) {}
 
     private func scanShare(_ share: NetworkShare, at mountPath: String) {
         let scanID = UUID()

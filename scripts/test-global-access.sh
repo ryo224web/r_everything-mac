@@ -11,7 +11,7 @@ done < <(rg --files App/Sources -g '*.swift' | sort)
 swiftc -O -swift-version 6 -parse-as-library -I .build/release/Modules \
     "${app_inputs[@]}" Tests/AppIntegrationTests/GlobalAccess.swift \
     .build/release/IndexCore.build/*.o \
-    -framework CoreServices -framework NetFS -framework AppKit -framework SwiftUI -framework Carbon \
+    -framework CoreServices -framework AppKit -framework SwiftUI -framework Carbon \
     -framework QuickLookUI -framework QuickLookThumbnailing -framework ImageIO \
     -o "$test_dir/global-access"
 "$test_dir/global-access"

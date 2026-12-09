@@ -209,9 +209,6 @@ import Darwin
         precondition(ResultActions.canPasteFiles(from: board))
         let fileURLs = board.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL]
         precondition(fileURLs == records.map { URL(fileURLWithPath: $0.path) })
-        let unusualPath = "/tmp/quoted\"\\name\nend tell.txt"
-        precondition(FinderInfoRequest.arguments(for: [unusualPath]).last == unusualPath)
-        precondition(!FinderInfoRequest.script.contains(unusualPath))
         print("PASS: copy/move/trash undo, changed-file protection, rename swaps/collisions, multi-selection and file-URL pasteboard")
     }
 }

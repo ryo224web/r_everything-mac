@@ -67,7 +67,6 @@ struct ResultsTable: NSViewRepresentable {
         add("Copy To…", #selector(Coordinator.ctxCopyTo))
         add("Move To…", #selector(Coordinator.ctxMoveTo))
         add("Rename…", #selector(Coordinator.ctxRename))
-        add("Get Info", #selector(Coordinator.ctxGetInfo))
         menu.addItem(.separator())
         add("Move to Trash", #selector(Coordinator.ctxTrash))
         table.menu = menu
@@ -315,7 +314,6 @@ struct ResultsTable: NSViewRepresentable {
         @objc func ctxCopyTo() { performClicked(.copyTo) }
         @objc func ctxMoveTo() { performClicked(.moveTo) }
         @objc func ctxRename() { performClicked(.rename) }
-        @objc func ctxGetInfo() { performClicked(.getInfo) }
 
         func performSelectionAction(_ action: ResultSelectionAction) {
             if let list = parent.resultList, let rows = table?.selectedRowIndexes {
