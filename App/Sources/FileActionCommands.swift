@@ -9,9 +9,6 @@ struct FileActionCommands: Commands {
         CommandGroup(after: .newItem) {
             Button("Rename…") { model.performSelected(.rename) }
                 .disabled(model.selectionCount == 0 || model.selectionLoading || ResultActions.state.isBusy)
-            Button("Get Info") { model.performSelected(.getInfo) }
-                .keyboardShortcut("i", modifiers: .command)
-                .disabled(model.selectionCount == 0 || model.selectionLoading)
             Button("Copy To…") { model.performSelected(.copyTo) }
                 .disabled(model.selectionCount == 0 || model.selectionLoading || ResultActions.state.isBusy)
             Button("Move To…") { model.performSelected(.moveTo) }

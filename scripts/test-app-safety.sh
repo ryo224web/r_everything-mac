@@ -19,7 +19,7 @@ for app_test_source in "${app_test_sources[@]}"; do
     app_test_binary="$app_test_dir/$(basename "$app_test_source" .swift)"
     swiftc -O -swift-version 6 -parse-as-library -I .build/release/Modules \
         "${app_test_inputs[@]}" "$app_test_source" .build/release/IndexCore.build/*.o \
-        -framework CoreServices -framework NetFS -framework AppKit -framework SwiftUI \
+        -framework CoreServices -framework AppKit -framework SwiftUI \
         -framework QuickLookUI -framework QuickLookThumbnailing -framework ImageIO -framework Carbon \
         -o "$app_test_binary"
     "$app_test_binary"

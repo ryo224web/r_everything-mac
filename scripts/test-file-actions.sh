@@ -8,7 +8,7 @@ swiftc -O -swift-version 6 -parse-as-library -I .build/release/Modules \
     App/Sources/ResultsTable.swift App/Sources/ResultsTableVirtualRows.swift App/Sources/ResultSelectionAction.swift App/Sources/ResultActions.swift App/Sources/FileIcons.swift \
     App/Sources/ResultsColumnLayout.swift App/Sources/ResultsTableColumns.swift App/Sources/ResultsTableHighlights.swift \
     App/Sources/FileOperations.swift App/Sources/FileActionState.swift \
-    App/Sources/BatchRename.swift App/Sources/SelectionIdentity.swift App/Sources/FinderInfoRequest.swift \
+    App/Sources/BatchRename.swift App/Sources/SelectionIdentity.swift \
     Tests/AppIntegrationTests/FileActions.swift .build/release/IndexCore.build/*.o \
     -framework AppKit -framework SwiftUI -o "$file_actions_dir/FileActions"
 "$file_actions_dir/FileActions"

@@ -1,14 +1,52 @@
-# EverythingMac
+# EverythingMac（安全版）
+
+[alesloa/everything-mac](https://github.com/alesloa/everything-mac) を元にした、**自分の Mac でビルドして使う安全版**です。
+フルディスクアクセス（ディスク全体を読める権限）を渡すアプリなので、その権限が外に漏れる経路をできるだけ取り除いています。
+
+## 元のアプリからの変更点
+
+| 取り除いたもの | 理由 |
+| --- | --- |
+| 配布版（DMG）とその作成スクリプト | 中身を確認したソースから自分でビルドするため |
+| AI 連携用の MCP サーバーと、その外部パッケージ（Swift MCP SDK など） | 検索アプリ本体には不要。外部パッケージを 0 個にした |
+| コマンドラインツール `everything` | 検索アプリ本体には不要 |
+| Finder の「情報を見る」（`osascript` で AppleScript を実行していた） | 外部コマンドの実行をなくすため。Finder で表示して ⌘I を使ってください |
+| 再起動時のシェル（`/bin/sh`）の実行 | macOS 標準の API（NSWorkspace）での再起動に置き換え |
+| ネットワーク共有の自動マウント（キーチェーンの認証情報を使っていた） | 認証情報を使わないため。Finder で接続済みの共有は今までどおり検索できる |
+| ヘルプメニューの Web リンク | アプリから一切 Web を開かないため |
+| 元作者の署名設定 | この Mac 専用の署名（ad-hoc）に変更。バンドル ID も別にした |
+
+追加したもの：
+
+- `scripts/check-safety.sh` … 通信・外部コマンド・キーチェーン・外部パッケージのコードが入っていないかを調べる。ビルドのたびに自動で実行される
+- GitHub Actions … プッシュのたびに安全チェック、検索エンジンのテスト、アプリのビルドを macOS 上で実行
+- Hardened Runtime を有効化（他のプログラムからのコード注入を防ぐ）
+
+## ビルド方法（Mac）
+
+必要なもの: macOS 14 以降、**Xcode 26 以降**（App Store から無料）、`brew install xcodegen`
+
+```bash
+git clone https://github.com/ryo224web/r_everything-mac.git
+cd r_everything-mac
+./scripts/build-dev.sh
+```
+
+終わったら **システム設定 → プライバシーとセキュリティ → フルディスクアクセス** で EverythingMac をオンにしてから起動します。
+この Mac 専用の署名なので、**ビルドし直したときはフルディスクアクセスをオンにし直す**必要があります。
+
+## 元のリポジトリの更新を取り込むとき
+
+元の更新は自動では入りません。取り込む場合は、変更内容を確認したうえで `./scripts/check-safety.sh` が通ることを確かめてからビルドしてください。
+
+---
+
+以下は元のアプリの説明（英語）です。
+
 
 Search files and folders across your disks as you type. Normal searches match consecutive text: `expo` finds `export.swift`. Optional fuzzy matching finds abbreviated names and tolerates a single letter typo in longer terms. It's a macOS clone of [Everything](https://www.voidtools.com/), the search tool I lived in back on Windows.
 
 ![EverythingMac searching for mac on indexed volumes](assets/screenshot.png)
-
-**[Download the latest release](https://github.com/alesloa/everything-mac/releases/latest)** (macOS 14+), or [build it from source](#build-and-run).
-
-> The folder is called `everything-rust` for historical reasons. There's no Rust in it. The whole app is Swift (SwiftUI and AppKit).
->
-> This build isn't notarized by Apple, so on first open macOS will block it. Either run `xattr -dr com.apple.quarantine /Applications/EverythingMac.app`, or right-click the app and choose Open. See the [release notes](https://github.com/alesloa/everything-mac/releases/latest) for details.
 
 ## Why I built it
 
@@ -31,7 +69,6 @@ So I wrote my own. It reads every filename on the machine into memory and search
 - A menu bar item and configurable global shortcut in Settings. Indexing continues with the search windows closed.
 - An optional indexed folder sidebar and recursive totals, computed from the published index rather than filesystem reads for each row.
 - Tools for portable file catalogs, scoped exports, verified duplicates, folder comparison, content search, and index activity.
-- A read-only [MCP server](MCP.md) for agents to search the saved index and inspect its status, alongside the [command-line tool](COMMAND_LINE.md).
 - Handles millions of files with parallel search, shared filename scoring, and reuse of prior candidates as you keep typing.
 - First-launch onboarding waits for Full Disk Access before scanning, with an option to continue without it.
 - Opt-in network-volume indexing in Settings > Volumes. Selected shares are scanned in the background, retain cached results while offline, and reconnect at launch and after sleep using credentials already saved in the keychain.
@@ -103,31 +140,12 @@ derived dictionary and any snapshots still in use require additional memory.
 ## Build and run
 
 ```bash
-git clone https://github.com/alesloa/everything-mac.git
-cd everything-mac
+git clone https://github.com/ryo224web/r_everything-mac.git
+cd r_everything-mac
 ./scripts/build-dev.sh
 ```
 
-The script generates the Xcode project from `App/project.yml`, builds a Release binary, bundles the signed MCP server, and copies the app into `/Applications`. The MCP client command is `/Applications/EverythingMac.app/Contents/MacOS/everything-mcp`; see [MCP.md](MCP.md). Build Release, not Debug. The search loop runs about 100x slower without optimization.
-
-To build a universal DMG in the same Apple Development signed, non-notarized form
-as the existing GitHub releases:
-
-```bash
-./scripts/build-dmg.sh --development-signed
-```
-
-The app and MCP helper include Apple Silicon and Intel slices. The versioned DMG
-and SHA-256 file are written to `.build/releases/<version>/`. The default
-`./scripts/build-dmg.sh` workflow requires `DEVELOPER_ID` and the `notary` keychain
-profile and submits the DMG for notarization.
-
-### Signing it as yourself
-
-`App/project.yml` has my Apple Development identity hardcoded so Full Disk Access doesn't get revoked every time I rebuild on my own machine. To build it on yours, do one of these:
-
-- Open `App/EverythingMac.xcodeproj` in Xcode, select the EverythingMac target, go to Signing & Capabilities, turn on "Automatically manage signing," and pick your team.
-- Or edit `CODE_SIGN_IDENTITY` and `DEVELOPMENT_TEAM` in `App/project.yml` to your own values and re-run `./scripts/build-dev.sh`.
+The script runs `./scripts/check-safety.sh`, generates the Xcode project from `App/project.yml`, builds a Release binary signed for this Mac only, and copies the app into `/Applications`. Build Release, not Debug. The search loop runs about 100x slower without optimization.
 
 ### Full Disk Access
 
@@ -141,17 +159,13 @@ The first launch scans the whole disk and writes the index to a cache, so it tak
 
 In Settings > Volumes, turn off any local drive under **Drives to index**, including the startup drive, then click **Apply & Re-index**. Turning off the startup drive excludes its files while keeping enabled external drives and selected network shares searchable. These choices persist across launches.
 
-In Settings > Volumes, choose **Add Network Volume…**, select a mounted share or a folder on it, then click **Apply & Re-index**. The whole share is indexed separately from local drives. Automatic reconnection requires credentials already saved by Finder.
+In Settings > Volumes, choose **Add Network Volume…**, select a mounted share or a folder on it, then click **Apply & Re-index**. The whole share is indexed separately from local drives. This safe build never mounts shares by itself: connect the share in Finder first.
 
 Selected shares refresh every five minutes by default, after reconnecting, or when you rebuild the index. Settings > Volumes offers per-share refresh intervals, pause, manual refresh, and cancellation. Cached results remain searchable during refresh and while a share is offline; opening a result requires the share to be reachable.
 
 ## Using it
 
 Launch it and start typing. Matches show up right away. Click a column header to sort. Double-click a row to open it, or right-click for Open With, Reveal in Finder, Copy Path, Move to Trash, and the rest.
-
-For agents, build and install the stdio MCP server with `./scripts/install-mcp.sh`,
-then configure an MCP client to launch `everything-mcp`. See [MCP.md](MCP.md) for
-client configuration, tool arguments, result fields, and saved-index behavior.
 
 ### Queries and saved searches
 
@@ -164,7 +178,7 @@ folder: report
 regex:"report[0-9]+"
 ```
 
-Quoted words use literal matching. Boolean groups, metadata predicates, and search options share the same behavior in native search, catalogs, and the command-line tool where metadata is available. Invalid queries display their actual validation error. Save the current search from **Bookmarks**, and use **History** to revisit searches. Each tab and window retains its own query, options, folder scope, and sort order.
+Quoted words use literal matching. Boolean groups, metadata predicates, and search options share the same behavior in native search and catalogs where metadata is available. Invalid queries display their actual validation error. Save the current search from **Bookmarks**, and use **History** to revisit searches. Each tab and window retains its own query, options, folder scope, and sort order.
 
 Open **Filters** beside the search field to select multiple file types and optional **Over** and **Under** size limits, then click **Apply**. **Everything** checks or clears the type group; each type stays independently selectable, and Files includes every file type. Selected types form a union; size limits narrow that union to files strictly above or below the entered sizes. Choose MB or GB for decimal units, and use **Clear All**, then **Apply**, to remove filters while keeping the search text. Filters are retained in saved searches and tabs.
 
@@ -179,17 +193,6 @@ Select files and press Space for Quick Look. **View > Preview**, **Thumbnails**,
 **File > Export Results** exports selected rows, visible rows, or every match from the current immutable snapshot. The native result table scrolls through the full match count and decodes rows on demand. **Tools > File Catalogs** imports portable lists and keeps unavailable catalog metadata absent. Windows catalog paths require an explicit mapping before native file actions. See [FILE_CATALOGS.md](FILE_CATALOGS.md).
 
 **Tools > Find Duplicates** verifies file contents and compares folder trees. It does not delete files automatically. **Tools > Search File Contents** searches supported text and PDF files on demand, with bounded workers, cancellation, and file-size limits. Network content reads require opt-in; cloud and dataless files are skipped. **Tools > Index Activity** shows observed indexing events and status without blocking filename searches.
-
-### Command line
-
-Build the `everything` SwiftPM executable for searches against the existing saved index. It never scans the disk or writes the cache:
-
-```bash
-swift build -c release --product everything
-.build/release/everything --help
-```
-
-See [COMMAND_LINE.md](COMMAND_LINE.md) for query, sort, scope, export, and pipeline options. Building does not install the executable in your PATH.
 
 ## How it works
 

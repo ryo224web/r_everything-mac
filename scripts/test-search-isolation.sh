@@ -6,7 +6,7 @@ test_dir="$(mktemp -d "${TMPDIR:-/tmp}/everything-search-isolation.XXXXXX")"
 trap 'rm -rf "$test_dir"' EXIT
 swiftc -O -swift-version 6 -parse-as-library -I .build/release/Modules \
     App/Sources/IndexActor.swift App/Sources/IndexScanCancellation.swift \
-    App/Sources/ShareIndexMutation.swift App/Sources/NetworkMounter.swift \
+    App/Sources/ShareIndexMutation.swift \
     Tests/AppIntegrationTests/SearchIsolation.swift .build/release/IndexCore.build/*.o \
-    -framework CoreServices -framework NetFS -o "$test_dir/search-isolation"
+    -framework CoreServices -o "$test_dir/search-isolation"
 "$test_dir/search-isolation"

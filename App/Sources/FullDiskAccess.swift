@@ -31,11 +31,12 @@ enum FullDiskAccess {
     // macOS may apply a fresh Full Disk Access grant only to a new process, so the
     // onboarding view offers a relaunch instead of leaving the user to figure it out.
     @MainActor static func relaunch() {
-        let path = Bundle.main.bundlePath
-        let p = Process()
-        p.executableURL = URL(fileURLWithPath: "/bin/sh")
-        p.arguments = ["-c", "sleep 0.5; open -n \"$0\"", path]
-        do { try p.run() } catch { return }
-        NSApp.terminate(nil)
+        // Safe build: launch a new instance through AppKit instead of a shell.
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.createsNewApplicationInstance = true
+        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration) { _, error in
+            guard error == nil else { return }
+            Task { @MainActor in NSApp.terminate(nil) }
+        }
     }
 }

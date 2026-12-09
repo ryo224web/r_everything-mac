@@ -2,7 +2,7 @@ import AppKit
 import IndexCore
 
 enum ResultSelectionAction {
-    case open, reveal, copyPath, copyName, copyFiles, trash, rename, getInfo, copyTo, moveTo
+    case open, reveal, copyPath, copyName, copyFiles, trash, rename, copyTo, moveTo
     case openWith(URL)
 
     @MainActor func perform(_ records: [FileRecord]) {
@@ -14,7 +14,6 @@ enum ResultSelectionAction {
         case .copyFiles: ResultActions.copyFiles(records)
         case .trash: ResultActions.trash(records)
         case .rename: ResultActions.rename(records)
-        case .getInfo: ResultActions.getInfo(records)
         case .copyTo: ResultActions.copyTo(records)
         case .moveTo: ResultActions.moveTo(records)
         case .openWith(let application): ResultActions.open(records, with: application)

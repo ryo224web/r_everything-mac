@@ -1,0 +1,44 @@
+name: Safe build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Safety check
+        run: ./scripts/check-safety.sh
+
+      - name: Select Xcode 26
+        run: |
+          xcode=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          echo "Using $xcode"
+          sudo xcode-select -s "$xcode/Contents/Developer"
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Search engine tests
+        run: swift test -c release
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Build app (unsigned)
+        working-directory: App
+        run: |
+          xcodegen generate
+          xcodebuild -project EverythingMac.xcodeproj -scheme EverythingMac \
+            -configuration Release -derivedDataPath ../.build/xcode \
+            CODE_SIGNING_ALLOWED=NO build
